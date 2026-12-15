@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>The Carbon Cost of Conference Realignment</title>
+
+    <!-- Load D3.js -->
+    <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+
+    <style>
+
+        body {
+            margin: 0;
+            padding: 60px;
+            background-color: #F7F5EF;
+            color: #243340;
+            font-family: Arial, sans-serif;
+        }
+
+        h1 {
+            font-family: Georgia, serif;
+            font-size: 42px;
+            max-width: 700px;
+        }
+
+        .label {
+            font-size: 14px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: #168C88;
+        }
+
+        #distance {
+            font-size: 36px;
+            font-weight: bold;
+            color: #D65A31;
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+    <p class="label">College Football | 2024</p>
+
+    <h1>The Carbon Cost of Conference Realignment</h1>
+
+    <p id="status">Loading D3...</p>
+
+    <h2>Washington to Penn State</h2>
+
+    <p id="distance"></p>
+
+    <p>Approximate round-trip stadium-to-stadium distance</p>
+
+    <script>
+
+        // Confirm D3 is working
+        d3.select("#status")
+            .text("D3.js is successfully connected.");
+
+        // Coordinates in longitude, latitude order
+        const washington = [-122.30, 47.65];
+        const pennState = [-77.86, 40.81];
+
+        // Mean radius of Earth in miles
+        const earthRadius = 3958.8;
+
+        // Calculate great-circle distance
+        const distance = d3.geoDistance(
+            washington,
+            pennState
+        ) * earthRadius;
+
+        // Calculate round-trip distance
+        const roundTrip = distance * 2;
+
+        // Display result
+        d3.select("#distance")
+            .text(d3.format(",.0f")(roundTrip) + " miles");
+
+    </script>
+
+</body>
+
+</html>
