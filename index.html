@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Carbon Cost of Conference Realignment | Washington</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f4ed;color:#203343;font:15px/1.45 system-ui;display:grid;grid-template-columns:clamp(330px,28vw,440px) 1fr}
+aside{background:#fffef9;padding:30px 26px;height:100dvh;overflow:auto;border-right:1px solid #dcded6}
+small,summary{font-weight:700;color:#126d68;letter-spacing:1.4px;font-size:11px;text-transform:uppercase}
+h1{font: bold 34px/1.04 Georgia;margin:14px 0}p{margin:10px 0 18px}nav{display:flex;gap:4px;background:#efefe9;padding:4px;border-radius:9px}
+button,select{font:inherit;color:inherit;cursor:pointer;border:0;background:none}nav button{flex:1;padding:9px 0;font-size:13px;font-weight:650;border-radius:6px}button[aria-pressed=true]{background:#203343;color:white}
+#total{font: bold 42px Georgia;display:block;margin-top:18px}#caption{font-size:13px;color:#52616b}
+.row,label{display:flex;justify-content:space-between;align-items:center;font-size:13px;margin-top:14px}
+.track{background:#efefe9;height:8px;margin-top:5px;border-radius:5px;overflow:hidden}.track div{height:100%;transition:width .3s}
+hr{border:0;border-top:1px solid #ddd;margin:20px 0}select{background:#f0f1eb;padding:6px;border-radius:4px}
+summary{cursor:pointer}details{font-size:13px}a{color:#126d68}
+main{position:relative;height:100dvh;display:flex;align-items:center;justify-content:center;overflow:hidden}
+header,footer{position:absolute;left:4%;right:4%;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;color:#52616b;font-size:12px;pointer-events:none}header{top:4%}footer{bottom:3%}
+svg{width:100%;height:85%;touch-action:pan-y}svg text{fill:#203343;paint-order:stroke;stroke:#f5f4ed;stroke-width:5;stroke-linejoin:round;font-weight:650;font-size:16px}
+#routes button{display:flex;justify-content:space-between;width:100%;padding:6px 4px;font-size:13px;border-bottom:1px solid #eeeeea;font-variant-numeric:tabular-nums}
+#routes button:hover,#routes button.on{background:#e6eee9}.route{cursor:pointer}
+#info{position:absolute;bottom:10%;right:4%;background:#fffef9;padding:12px 17px;border-left:4px solid #203343;box-shadow:0 3px 20px #20334312;font-size:14px;pointer-events:none}
+@media(max-width:850px){body{display:flex;flex-direction:column}aside{display:contents}aside>*{margin-left:18px;margin-right:18px}aside>small{margin-top:18px}h1{font-size:27px}main{order:1;height:clamp(310px,75vw,570px)}#stats{order:2;padding-bottom:30px}svg text{font-size:22px}#info{bottom:11%;font-size:12px}header,footer{font-size:10px}nav{margin-bottom:8px}}
+</style>
+<aside>
+<small>College football &nbsp; / &nbsp; 2024</small>
+<h1>The Carbon Cost of Conference Realignment</h1>
+<p>How much farther did Washington travel for five Big Ten road games than it might have under the old Pac-12 rotation?</p>
+<nav aria-label="Schedule"><button data-view="B">Big Ten</button><button data-view="P">Pac-12</button><button data-view="C">Compare</button></nav>
+<section id="stats">
+<div aria-live="polite"><strong id="total"></strong><div id="caption"></div></div>
+<div id="bars"></div>
+<label>Rutgers airport<select id="nj"><option>EWR</option><option>JFK</option><option>LGA</option></select></label>
+<label>Washington State<select id="ws"><option value="bus">Bus to Pullman</option><option value="air">Fly to PUW</option></select></label>
+<hr><small>Road games &nbsp; / &nbsp; Round-trip miles</small>
+<div id="routes"></div>
+<hr><details><summary>Methods &amp; sources</summary>
+<p>These are modeled air miles. Each flight pair follows the shortest spherical path between approximate airport coordinates and back to Seattle’s Boeing Field. Actual routing, aircraft and fuel use remain unverified. Ground transfers and bus mileage are excluded. No CO₂ estimate yet.</p>
+<p>Both schedules include Oregon. In Compare, its route appears once in slate and counts once per schedule. The dashed line shows a possible bus connection, not a road alignment. The Washington State game belongs only to the old rotation.</p>
+<p>Washington reportedly used Harrisburg for the return after Penn State. We assume MDT both ways. Other airports and travel modes are working assumptions. Totals use unrounded values.</p>
+<a href="https://gohuskies.com/sports/football/stats/2024">Washington results</a> · <a href="https://fbschedules.com/pac-12-football-schedule-rotation-through-2026/">2018 Pac-12 rotation</a> · <a href="https://www.onmontlake.com/takeaways-from-washingtons-first/">Harrisburg reporting</a> · <a href="https://ourairports.com/data/">Airport reference</a> · <a href="https://www.naturalearthdata.com/">Natural Earth</a>
+</details></section></aside>
+<main>
+<header><small>Washington Huskies</small><span id="title"></span></header>
+<svg viewBox="0 0 1020 650" aria-label="Washington's modeled conference travel across the contiguous United States"><g id="land"></g><g id="paths"></g></svg>
+<div id="info" hidden></div>
+<footer><span id="base">Loading state boundaries…</span><span>Albers equal area · Select a route for details</span></footer>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+<script>
+const el=id=>document.getElementById(id);
+if(!window.d3) el('base').textContent='D3 could not load. Check your internet connection and refresh.';
+else {
+// Coordinates are longitude, latitude. Change defaults in the two selectors above.
+const airports={BFI:[-122.3019,47.53],EWR:[-74.1687,40.6925],JFK:[-73.7789,40.6398],LGA:[-73.8726,40.7772],CID:[-91.7108,41.8847],IND:[-86.2944,39.7173],MDT:[-76.7634,40.1935],EUG:[-123.212,44.1246],PHX:[-112.012,33.4343],OAK:[-122.221,37.7213],SLC:[-111.978,40.7884],PUW:[-117.1096,46.7439]};
+const color={B:'#bc461f',P:'#00766f',S:'#546479'},fmt=d3.format(',.0f');
+const projection=d3.geoAlbers().scale(1220).translate([505,320]),path=d3.geoPath(projection);
+const layer=d3.select('#paths');
+let view='C',selected=null;
+async function basemap(){
+ const file='ne_50m_admin_1_states_provinces.geojson';
+ for(const url of ['https://cdn.jsdelivr.net/gh/nvkelso/natural-earth-vector@master/geojson/'+file,'https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/'+file]){
+ try{
+ const data=await d3.json(url,{signal:AbortSignal.timeout(12000)});
+ const states=data.features.filter(f=>f.properties.adm0_a3==='USA'&&!['Alaska','Hawaii'].includes(f.properties.name));
+ if(states.length<48)continue;
+ // D3 expects clockwise exterior rings for small spherical polygons.
+ for(const f of states){
+ const geo=f.geometry;
+ const polys=geo.type==='Polygon'?[geo.coordinates]:geo.coordinates;
+ for(const poly of polys)if(d3.geoArea({type:'Polygon',coordinates:poly})>2*Math.PI)poly.forEach(r=>r.reverse());
+ }
+ d3.select('#land').selectAll('path').data(states).join('path').attr('d',path).attr('fill','#e1e5dd').attr('stroke','#fffef9').attr('stroke-width',1.6);
+ el('base').textContent='Natural Earth · 1:50m';return;
+ }catch(e){console.warn(e)}
+ }
+ el('base').textContent='Boundaries unavailable · Routes still active';
+}
+function draw(){
+ selected=null;el('info').hidden=true;
+ const bus=el('ws').value==='bus';
+ const rows=[
+ ['Rutgers',el('nj').value,'B',12,6,'Sep 27'],
+ ['Iowa','CID','B',0,-16,'Oct 12'],
+ ['Indiana','IND','B',-4,32,'Oct 26'],
+ ['Penn State','MDT','B',0,28,'Nov 9'],
+ ['Oregon','EUG','S',12,20,'Nov 30'],
+ ['Arizona State','PHX','P',12,10],
+ ['California','OAK','P',12,15],
+ ['Utah','SLC','P',10,20],
+ ['Washington State','PUW','P',12,42]
+ ].map(([name,code,s,dx,dy,date])=>{
+ const ground=code==='PUW'&&bus,point=ground?[-117.16,46.73]:airports[code];
+ return {name,code,s,dx,dy,date,point,ground,miles:ground?0:2*3958.8*d3.geoDistance(airports.BFI,point)};
+ });
+ const sum=s=>d3.sum(rows.filter(r=>r.s===s||r.s==='S'),r=>r.miles);
+ const B=sum('B'),P=sum('P'),compare=view==='C';
+ const visible=rows.filter(r=>compare||r.s===view||r.s==='S');
+ document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===view));
+ el('title').textContent={B:'2024 Big Ten schedule',P:'Original Pac-12 rotation',C:'Both schedules · Slate = shared'}[view];
+ el('total').textContent=(compare?'+':'')+fmt(compare?B-P:sum(view))+' mi';
+ el('caption').textContent=compare?'Additional modeled air miles · '+fmt(100*(B/P-1))+'% increase':'Modeled air miles · '+visible.filter(r=>!r.ground).length+' round trips by air';
+ el('bars').innerHTML=['B','P'].map(s=>'<div class="row"><b style="color:'+color[s]+'">'+(s==='B'?'Big Ten · played':'Pac-12 · planned')+'</b><span>'+fmt(sum(s))+' mi</span></div><div class="track"><div style="width:'+100*sum(s)/B+'%;background:'+color[s]+'"></div></div>').join('');
+ layer.selectAll('*').remove();el('routes').replaceChildren();
+ function focus(r){
+ layer.selectAll('.route').attr('opacity',d=>!r||d===r?1:.16);
+ [...el('routes').children].forEach((b,i)=>b.classList.toggle('on',visible[i]===r));
+ el('info').hidden=!r;
+ if(r)el('info').textContent=r.name+' · '+(r.ground?'Bus assumed · excluded from air miles':'BFI ↔ '+r.code+' · '+fmt(r.miles)+' mi')+(r.date&&view!=='P'?' · '+r.date:'');
+ }
+ function toggle(r){selected=selected===r?null:r;focus(selected)}
+ for(const r of visible){
+ const c=color[r.s==='S'&&!compare?view:r.s];
+ const line={type:'LineString',coordinates:[r.ground?[-122.30,47.65]:airports.BFI,r.point]};
+ const g=layer.append('g').datum(r).attr('class','route').on('mouseenter',()=>focus(r)).on('mouseleave',()=>focus(selected)).on('click',()=>toggle(r));
+ g.append('path').attr('d',path(line)).attr('fill','none').attr('stroke',c).attr('stroke-width',3).attr('stroke-dasharray',r.ground?'6 5':null);
+ g.append('path').attr('d',path(line)).attr('fill','none').attr('stroke','transparent').attr('stroke-width',13);
+ const [x,y]=projection(r.point);
+ g.append('circle').attr('cx',x).attr('cy',y).attr('r',6).attr('fill',c).attr('stroke','white').attr('stroke-width',2);
+ g.append('text').attr('x',x+r.dx).attr('y',y+r.dy).attr('text-anchor',r.dx<0?'end':'start').text(r.name);
+ const b=document.createElement('button');
+ b.innerHTML='<span style="color:'+c+'">'+r.name+' · '+(r.ground?'Bus':r.code)+'</span><span>'+(r.ground?'Excluded':fmt(r.miles))+'</span>';
+ b.onclick=()=>toggle(r);b.onmouseenter=()=>focus(r);b.onmouseleave=()=>focus(selected);el('routes').append(b);
+ }
+ const [x,y]=projection(airports.BFI);
+ layer.append('circle').attr('cx',x).attr('cy',y).attr('r',8).attr('fill','#203343').attr('stroke','white').attr('stroke-width',2);
+ layer.append('text').attr('x',x-8).attr('y',y-16).text('Seattle · BFI');
+}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{view=b.dataset.view;draw()});
+el('nj').onchange=el('ws').onchange=draw;draw();basemap();
+}
+</script></html>
